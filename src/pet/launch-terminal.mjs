@@ -59,6 +59,7 @@ export async function openPetTerminal(url, { home, theme = 'ink', preferences } 
       const script = [
         '@echo off',
         'chcp 65001 >nul 2>&1',
+        'set COLORTERM=truecolor',
         'title 奶蛙桌宠',
         'mode con: cols=64 lines=32 >nul 2>&1',
         `"${cmdEscape(node)}" "${cmdEscape(cliEntry)}" --pet-ticket "${cmdEscape(ticketPath)}"`,
@@ -108,13 +109,30 @@ export async function openPetTerminal(url, { home, theme = 'ink', preferences } 
       await spawnLauncher('osascript', ['-e', script], { detached: true });
       return;
     }
+    const isWsl = Boolean(process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP);
+    const linuxEnv = ['env', 'TERM=xterm-256color', 'COLORTERM=truecolor', node, ...petArgs];
+    if (isWsl) {
+      const distroArgs = process.env.WSL_DISTRO_NAME ? ['-d', process.env.WSL_DISTRO_NAME] : [];
+      const wslCmd = ['wsl.exe', ...distroArgs, '--', ...linuxEnv];
+      try {
+        await spawnLauncher(
+          'cmd.exe',
+          ['/d', '/s', '/c', 'start', '奶蛙桌宠', ...wslCmd],
+          { detached: true },
+        );
+        for (let i = 0; i < 30 && existsSync(ticketPath); i++) {
+          await new Promise(ok => setTimeout(ok, 100));
+        }
+        if (!existsSync(ticketPath)) return;
+      } catch { /* Fall through to Linux terminal emulators below. */ }
+    }
     const candidates = [
-      ['x-terminal-emulator', ['-e', node, ...petArgs]],
-      ['gnome-terminal', ['--geometry=58x30', '--title=奶蛙桌宠', '--', node, ...petArgs]],
-      ['konsole', ['-e', node, ...petArgs]],
-      ['kitty', ['--title', '奶蛙桌宠', node, ...petArgs]],
-      ['alacritty', ['--title', '奶蛙桌宠', '-e', node, ...petArgs]],
-      ['xterm', ['-geometry', '58x30', '-T', '奶蛙桌宠', '-e', node, ...petArgs]],
+      ['kitty', ['--title', '奶蛙桌宠', ...linuxEnv]],
+      ['alacritty', ['--title', '奶蛙桌宠', '-e', ...linuxEnv]],
+      ['gnome-terminal', ['--geometry=64x32', '--title=奶蛙桌宠', '--', ...linuxEnv]],
+      ['konsole', ['-e', ...linuxEnv]],
+      ['x-terminal-emulator', ['-e', ...linuxEnv]],
+      ['xterm', ['-ti', 'vt340', '-xrm', 'XTerm*termName: xterm-256color', '-geometry', '64x32', '-T', '奶蛙桌宠', '-e', ...linuxEnv]],
     ];
     let lastError;
     for (const [program, args] of candidates) {

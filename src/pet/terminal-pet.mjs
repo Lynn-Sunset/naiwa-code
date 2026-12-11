@@ -315,7 +315,10 @@ export class TerminalPetApp {
   constructor({ origin, token, theme = 'ink', input = process.stdin, output = process.stderr, soundEnabled }) {
     Object.assign(this, { origin, token, input, output });
     this.theme = theme === 'cream' ? 'cream' : 'ink';
-    this.depth = process.env.NO_COLOR ? 1 : (output.getColorDepth?.() ?? 24);
+    const detectedDepth = process.env.NO_COLOR ? 1 : (output.getColorDepth?.() ?? 24);
+    const forceTrueColor = !process.env.NO_COLOR && process.env.TERM !== 'dumb' &&
+      (/truecolor|24bit/i.test(process.env.COLORTERM || '') || Boolean(process.env.WT_SESSION || process.env.WSL_DISTRO_NAME));
+    this.depth = forceTrueColor ? Math.max(detectedDepth, 24) : detectedDepth;
     this.reduceMotion = process.env.NAIWA_REDUCE_MOTION === '1';
     this.mouse = process.env.NAIWA_MOUSE !== '0';
     this.sound = soundEnabled ? new CompletionSound() : null;

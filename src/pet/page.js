@@ -171,10 +171,16 @@ async function prefs(change) {
   state.prefs = await (await api('preferences', change)).json();
   paintPet();
 }
+let laughAudio = null;
 function touchFrog() {
   if (desk.classList.contains('compact')) setCompact(false);
   chooseTab('chat');
-  if (state?.sound && !state.prefs.muted) new Audio(home + '/laugh.wav').play().catch(() => {});
+  if (state?.sound && !state.prefs.muted) {
+    laughAudio ??= Object.assign(new Audio(home + '/laugh.wav'), { volume: 0.75 });
+    laughAudio.pause();
+    laughAudio.currentTime = 0;
+    laughAudio.play().catch(() => {});
+  }
   clearTimeout(reaction); frog.classList.remove('celebrating'); paintPet(true);
   reaction = setTimeout(() => { reaction = null; paintPet(); }, 1600);
   draft.focus();
