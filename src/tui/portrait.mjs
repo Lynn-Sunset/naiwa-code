@@ -13,20 +13,23 @@ for (const pose of Object.values(art)) {
 }
 
 const mark = [
-  '                ',
-  '   yyyy  yyyy   ',
-  '  ygggy  ygggy  ',
-  ' yygpgyyyygpgyy ',
-  '  yyyyddddyyyy  ',
   '    yyyyyyyy    ',
+  '   yggyyyyggy   ',
+  '  ygppyyyyppgy  ',
+  '  yyyyddddyyyy  ',
+  ' yyyyccccccyyyy ',
+  ' yytccccccccyty ',
 ];
-const enamel = { y: 0xF5D279, g: 0x90AC69, p: 0x243427, d: 0x9A7436 };
+const enamel = {
+  y: 0xF5D279, g: 0x96BC72, p: 0x18221C,
+  d: 0xB88E4C, c: 0xECDEBC, t: 0x7A6852,
+};
 export const markWidth = mark[0].length / 2;
 
 const markCache = new Map();
 export function drawMark(c, x, y, depth) {
   if (depth <= 1) {
-    for (const [i, part] of ['  o  o', ' (    )', '  \\__/'].entries())
+    for (const [i, part] of ['  .---. ', ' (o _ o)', '  \\___/ '].entries())
       c.text(x, y + i, part, c.theme.text, { bold: true });
     return;
   }
