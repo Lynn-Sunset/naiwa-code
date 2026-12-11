@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>奶蛙桌宠 · Naiwa Code</title>
+  <link rel="stylesheet" href="/pet.css">
+  <script defer src="/pet.js"></script>
+</head>
+<body>
+  <main id="desk">
+    <header>
+      <div class="identity">
+        <span class="wordmark">NAIWA CODE</span>
+        <h1>奶蛙桌宠</h1>
+      </div>
+      <div class="window-controls">
+        <button id="fold" type="button" aria-controls="work" aria-expanded="true">只看奶蛙</button>
+        <button id="pin" type="button">桌面置顶</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside>
+        <div id="habitat">
+          <button id="frog" type="button" title="轻点聊天，左右拖动换位置" aria-label="和奶蛙聊天，可左右拖动">
+            <img id="sprite" src="/art/hop-still.webp" alt="奶蛙" draggable="false">
+            <span class="jump" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="pet-controls">
+          <label>动作
+            <select id="pose">
+              <option value="auto">跟随任务</option>
+              <option value="cycle">骑车</option>
+              <option value="hop">蹦跳</option>
+              <option value="laugh">捧腹大笑</option>
+            </select>
+          </label>
+          <button id="mute" type="button">声音开</button>
+        </div>
+        <div class="context">
+          <span id="phase" role="status">连接中</span>
+          <strong id="project"></strong>
+          <small id="model"></small>
+        </div>
+      </aside>
+      <section id="work" class="work">
+        <nav aria-label="桌宠面板">
+          <button id="chatTab" aria-pressed="true">和奶蛙聊</button>
+          <button id="progressTab" aria-pressed="false">看进度</button>
+        </nav>
+        <section id="chatPanel">
+          <div id="talk">
+            <button id="older" hidden>更早的对话</button>
+            <div id="messages"></div>
+            <p id="empty">可以问我项目进展，也可以粘贴截图。</p>
+            <div id="live" hidden></div>
+          </div>
+          <form id="form">
+            <div id="attachment" hidden>
+              <span id="fileLabel"></span>
+              <button type="button" id="detach" aria-label="移除图片">×</button>
+            </div>
+            <label id="editorLabel" for="draft">给奶蛙的消息</label>
+            <textarea id="draft" maxlength="6000" rows="2" placeholder="输入问题，或粘贴一张截图"></textarea>
+            <div class="actions">
+              <button type="button" id="attach">添加图片</button>
+              <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              <button type="button" id="relay">转达主会话</button>
+              <button type="submit" id="send" class="primary">发送</button>
+            </div>
+          </form>
+        </section>
+        <section id="progressPanel" hidden>
+          <div class="progress-head">
+            <h2>当前任务</h2>
+            <p id="task"></p>
+          </div>
+          <div id="tools"></div>
+          <button id="explain">让奶蛙解读进度</button>
+        </section>
+        <p id="notice" role="status" hidden></p>
+      </section>
+    </div>
+  </main>
+  <p id="away" hidden>奶蛙正在桌面置顶窗口里。</p>
+</body>
+</html>

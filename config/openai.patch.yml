@@ -1,0 +1,16 @@
+- id: llm-deepseek
+  disabled: true
+
+- id: llm-pi-ai
+  disabled: false
+  config:
+    providers:
+      openai:
+        apiKeyEnv: OPENAI_API_KEY
+        api: openai-responses
+        baseURL: !!js "process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1'"
+
+- id: agent-default-model
+  config:
+    provider: openai
+    model: !!js "process.env.NAIWA_OPENAI_MODEL"

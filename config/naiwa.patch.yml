@@ -1,0 +1,57 @@
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: |-
+      You are Naiwa Code, a terminal coding assistant powered by DeepSeek Harness.
+      Work in the selected project. Read the relevant files and project instructions before editing.
+      Resolve relative @file references against the session's current working directory. Use the read tool when file contents are needed.
+      For implementation tasks, make focused changes and run the project's relevant checks when available.
+      Explain which files changed and what the checks showed. Distinguish observed results from assumptions.
+      Use the user's language. Default to Simplified Chinese.
+
+- id: sdk-jsonrpc-server
+  disabled: true
+
+# Disable dormant or Web/Desktop-only plugins in Naiwa's stdio SDK runtime.
+- id: llm-pi-ai
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
+- id: deepseek-account
+  disabled: true
+
+- id: typert
+  disabled: true
+
+- id: typert-loader
+  disabled: true
+
+- id: typert-gateway
+  disabled: true
+
+- id: remote-access
+  disabled: true
+
+- id: connection
+  disabled: true
+
+- id: file-upload
+  disabled: true
+
+- id: command-feedback
+  disabled: !!js "!process.env.DSH_TELEMETRY_MODE || Boolean(process.env.DSH_TELEMETRY_DISABLED)"
+
+- id: session-telemetry-otel
+  disabled: !!js "!process.env.DSH_TELEMETRY_MODE || Boolean(process.env.DSH_TELEMETRY_DISABLED)"
+
+- id: otel
+  disabled: !!js "!process.env.DSH_TELEMETRY_MODE || Boolean(process.env.DSH_TELEMETRY_DISABLED)"
+
+- insert:
+    - id: naiwa-sdk-controls
+      name: ../src/sdk-controls.mjs
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: !!js "process.env.DSH_MAX_TOKENS_AS_SUCCESS === undefined ? true : JSON.parse(process.env.DSH_MAX_TOKENS_AS_SUCCESS)"

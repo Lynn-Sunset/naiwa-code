@@ -1,0 +1,49 @@
+{
+  "name": "naiwa-code",
+  "version": "0.8.1",
+  "description": "A terminal coding assistant built on DeepSeek Harness",
+  "type": "module",
+  "bin": {
+    "naiwa-code": "bin/naiwa-code.mjs"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "scripts": {
+    "start": "node ./bin/naiwa-code.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "files": [
+    "bin",
+    "src",
+    "scripts/draw-star-delivery.py",
+    "scripts/draw-after-hours.py",
+    "scripts/prepare-film-cast.py",
+    "assets",
+    "docs",
+    "config",
+    "npm-shrinkwrap.json",
+    "naiwa-code.cmd"
+  ],
+  "dependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-file-reference": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm-deepseek": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-sdk-client": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-sdk-jsonrpc-server": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-sdk-protocol": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "0.2.2-rc.5",
+    "@earendil-works/pi-ai": "1.8.0",
+    "diff": "9.0.0",
+    "string-width": "8.1.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@xterm/headless": "6.0.0",
+    "node-pty": "1.2.0-beta.15"
+  }
+}
