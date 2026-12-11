@@ -38,9 +38,12 @@ export async function openPetTerminal(url, { home, theme = 'ink', preferences } 
   if (!token) throw new Error('无效的桌宠连接地址。');
   const ticketDir = join(home, 'naiwa');
   await mkdir(ticketDir, { recursive: true, mode: 0o700 });
+  const isWsl = process.platform === 'linux' && Boolean(process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP);
   const nonce = randomUUID();
   const ticketPath = join(ticketDir, 'pet-ticket-' + nonce + '.json');
-  const launcherPath = process.platform === 'win32' ? join(ticketDir, 'pet-launch-' + nonce + '.cmd') : undefined;
+  const launcherPath = process.platform === 'win32'
+    ? join(ticketDir, 'pet-launch-' + nonce + '.cmd')
+    : isWsl ? join(ticketDir, 'pet-launch-' + nonce + '.sh') : undefined;
   await writeFile(
     ticketPath,
     JSON.stringify({ origin: parsed.origin, token, theme, preferences, launcher: launcherPath }),
@@ -109,30 +112,40 @@ export async function openPetTerminal(url, { home, theme = 'ink', preferences } 
       await spawnLauncher('osascript', ['-e', script], { detached: true });
       return;
     }
-    const isWsl = Boolean(process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP);
     const linuxEnv = ['env', 'TERM=xterm-256color', 'COLORTERM=truecolor', node, ...petArgs];
-    if (isWsl) {
+    if (isWsl && launcherPath) {
+      const sh = [
+        '#!/bin/sh',
+        'export TERM=xterm-256color',
+        'export COLORTERM=truecolor',
+        'exec ' + [node, ...petArgs].map(shellQuote).join(' '),
+        '',
+      ].join('\n');
+      await writeFile(launcherPath, sh, { flag: 'wx', mode: 0o700 });
       const distroArgs = process.env.WSL_DISTRO_NAME ? ['-d', process.env.WSL_DISTRO_NAME] : [];
-      const wslCmd = ['wsl.exe', ...distroArgs, '--', ...linuxEnv];
-      try {
-        await spawnLauncher(
-          'cmd.exe',
-          ['/d', '/s', '/c', 'start', '奶蛙桌宠', ...wslCmd],
-          { detached: true },
-        );
-        for (let i = 0; i < 30 && existsSync(ticketPath); i++) {
-          await new Promise(ok => setTimeout(ok, 100));
-        }
-        if (!existsSync(ticketPath)) return;
-      } catch { /* Fall through to Linux terminal emulators below. */ }
+      const wslCmd = ['wsl.exe', ...distroArgs, '--', '/bin/sh', launcherPath];
+      for (const cmdBin of ['cmd.exe', '/mnt/c/Windows/System32/cmd.exe']) {
+        try {
+          // A title with a space causes WSL interop to quote it so `cmd start` treats it as the window title.
+          await spawnLauncher(
+            cmdBin,
+            ['/d', '/c', 'start', 'Naiwa Pet', ...wslCmd],
+            { detached: true },
+          );
+          for (let i = 0; i < 30 && existsSync(ticketPath); i++) {
+            await new Promise(ok => setTimeout(ok, 100));
+          }
+          if (!existsSync(ticketPath)) return;
+        } catch { /* Try next candidate. */ }
+      }
     }
     const candidates = [
       ['kitty', ['--title', '奶蛙桌宠', ...linuxEnv]],
       ['alacritty', ['--title', '奶蛙桌宠', '-e', ...linuxEnv]],
       ['gnome-terminal', ['--geometry=64x32', '--title=奶蛙桌宠', '--', ...linuxEnv]],
       ['konsole', ['-e', ...linuxEnv]],
+      ['xterm', ['-u8', '-fa', 'Monospace', '-fs', '12', '-ti', 'vt340', '-xrm', 'XTerm*termName: xterm-256color', '-geometry', '64x32', '-T', '奶蛙桌宠', '-e', ...linuxEnv]],
       ['x-terminal-emulator', ['-e', ...linuxEnv]],
-      ['xterm', ['-ti', 'vt340', '-xrm', 'XTerm*termName: xterm-256color', '-geometry', '64x32', '-T', '奶蛙桌宠', '-e', ...linuxEnv]],
     ];
     let lastError;
     for (const [program, args] of candidates) {
